@@ -859,7 +859,7 @@ apps.movies=function(){win('Movies',440,330,function(b,e){
  bs[1].onclick=function(){var w=window.open('about:blank','_blank');if(!w){alert('Allow pop-ups to open Movies.');return}
   w.document.open();w.document.write('<!doctype html><title>Movies</title><body style="margin:0;background:#000"><iframe src="'+U+'" allowfullscreen allow="fullscreen;autoplay;encrypted-media;picture-in-picture" style="border:0;width:100vw;height:100vh;display:block"></iframe>');w.document.close()}})};
 apps.browser=function(){win('Browser',440,330,function(b,e){
- var BOOT='https://cdn.statically.io/gh/Lego611091/Nebula-storage@d79604f59d705762fdc324d5d471fd2a1ea506eb/browser/boot.svg';
+ var BOOT='https://cdn.statically.io/gh/Lego611091/Nebula-storage@99d0bc82769780f6c2df1336f4d18b85baa70943/browser/boot.svg';
  var BM='importScripts("https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.9/dist/worker.js");self.onmessage=function(e){if(e.data&&e.data.nebulaPort&&e.ports[0])self.onconnect({ports:[e.ports[0]]})};';
  // The browser's code is stored in this file (data-browser). boot.svg runs it
  // on a real web address, and its network connection runs here in a worker,
