@@ -569,8 +569,8 @@ dialog::backdrop {
 				<label for="settings-wisp">Wisp server</label>
 				<input id="settings-wisp" type="text" spellcheck="false" placeholder="wss://example.com/wisp/" />
 				<p class="hint">
-					The server that carries your traffic. Leave empty to use the default
-					(<code id="settings-wisp-default"></code>).
+					The server that carries your traffic. Leave empty to use the free
+					servers, tried in this order: <code id="settings-wisp-default"></code>.
 				</p>
 
 				<div class="settings-actions">
@@ -600,13 +600,15 @@ const BASE = new URL(".", location.href).pathname;
 const SITE_NAME = "Nebula Proxy";
 
 /**
- * Wisp server that carries the traffic. This single-file version has no
- * backend of its own. Visitors can change it in Settings.
+ * Free public Wisp servers that carry the traffic, in order of preference.
+ * Their owners offer them for anyone to use. The first one that answers is
+ * used, so if one is down the other takes over. Visitors can set their own
+ * server in Settings instead.
  */
-const PUBLIC_WISP_SERVER = "wss://wisp.mercurywork.shop/";
+const WISP_SERVERS = ["wss://wisp.freewisp.org/", "wss://wisp.mercurywork.shop/"];
 
 function defaultWispServer() {
-	return PUBLIC_WISP_SERVER;
+	return WISP_SERVERS[0];
 }
 
 const SEARCH_ENGINES = {
@@ -734,9 +736,57 @@ function toUrl(input) {
 
 let frame = null;
 let activeWisp = null;
+let wispCheckedAt = 0;
+
+/** Checks that a server answers with a real Wisp handshake. */
+function isWisp(url, timeoutMs = 4000) {
+	return new Promise((resolve) => {
+		let ws;
+		const finish = (ok) => {
+			clearTimeout(timer);
+			try {
+				ws.close();
+			} catch {}
+			resolve(ok);
+		};
+		const timer = setTimeout(() => finish(false), timeoutMs);
+		try {
+			ws = new WebSocket(url);
+		} catch {
+			return finish(false);
+		}
+		ws.binaryType = "arraybuffer";
+		// A Wisp server's first packet is CONTINUE (v1) or INFO (v2) on stream 0.
+		ws.onmessage = (e) => {
+			const b = new Uint8Array(e.data);
+			finish(b.length >= 5 && (b[0] === 3 || b[0] === 5) && !b[1] && !b[2] && !b[3] && !b[4]);
+		};
+		ws.onerror = () => finish(false);
+	});
+}
+
+/**
+ * The server set in Settings, or else the first free server that answers.
+ * The choice is kept for two minutes so opening sites stays quick.
+ */
+async function chooseWisp() {
+	const custom = localStorage.getItem("nebula:wisp");
+	if (custom) return custom;
+	if (WISP_SERVERS.includes(activeWisp) && Date.now() - wispCheckedAt < 120000) return activeWisp;
+	for (const url of WISP_SERVERS) {
+		if (await isWisp(url)) {
+			wispCheckedAt = Date.now();
+			return url;
+		}
+	}
+	// None answered this page. Some servers refuse pages on CDN addresses but
+	// still accept the proxy's own connection, so fall back to the last one.
+	wispCheckedAt = Date.now();
+	return WISP_SERVERS[WISP_SERVERS.length - 1];
+}
 
 async function setupTransport() {
-	const wisp = settings.wisp;
+	const wisp = await chooseWisp();
 	if (activeWisp === wisp && (await connection.getTransport()) === transportUrl) return;
 	await connection.setTransport(transportUrl, [{ websocket: wisp }]);
 	await waitForTransport();
@@ -840,7 +890,7 @@ const dialog = document.getElementById("settings");
 const settingsEngine = document.getElementById("settings-engine");
 const settingsWisp = document.getElementById("settings-wisp");
 
-document.getElementById("settings-wisp-default").textContent = defaultWispServer();
+document.getElementById("settings-wisp-default").textContent = WISP_SERVERS.join(", then ");
 
 document.getElementById("settings-open").addEventListener("click", () => {
 	fillEngineSelect(settingsEngine);
