@@ -376,7 +376,7 @@
   }
 
   enterBtn.addEventListener('click', function(){
-    if (window.NBlogin && !(window.NB && window.NB.me)) { window.NBlogin(function(){ enterBtn.click(); }); return; }
+    if (window.NBlogin && !(window.NB && (window.NB.me || window.NB.guest))) { window.NBlogin(function(){ enterBtn.click(); }); return; }
     // Must stay synchronous with the click so the browser still treats the
     // video.play() call below as a direct response to a user gesture
     // (deferring it with setTimeout/requestAnimationFrame blocks autoplay
@@ -538,6 +538,8 @@ function win(title,w,h,build){
  bar.onpointerup=function(){dr=0};
  build(body,e);focus(e);return e}
 var apps={};
+// Shown in apps that need an account (Chat, Remote) when nobody is logged in.
+function needAccount(b,e,reopen){b.style.display='flex';b.style.flexDirection='column';b.style.alignItems='center';b.style.justifyContent='center';b.style.gap='.6rem';b.textContent='';var g=window.NB&&window.NB.guest,p=document.createElement('p');p.style.cssText='margin:0;text-align:center';p.textContent=g?'This app needs an account. You are using Nebula as a guest.':'Log in first (use the Enter Nebula screen).';b.appendChild(p);if(!window.NBlogin)return;var l=document.createElement('button');l.textContent='Log in or sign up';l.className='b';l.style.cssText='padding:.45rem .9rem;border-radius:8px;cursor:pointer';l.onclick=function(){e.querySelectorAll('.wbar button')[2].click();window.NBlogin(reopen)};b.appendChild(l)}
 function shimFn(){
 try{localStorage.getItem("x")}catch(e){var m={};Object.defineProperty(window,"localStorage",{value:{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}}},configurable:true})}
 var ok=true;try{indexedDB.open("x")}catch(e){ok=false}
@@ -685,7 +687,7 @@ apps.aiChat=function(){win('AI Chat',420,420,function(b){
   fetch('https://text.pollinations.ai/'+encodeURIComponent(h.slice(-3000)+'AI:')).then(function(r){return r.text()}).then(function(t){m.lastChild.textContent=t;h+='AI: '+t+'\n'}).catch(function(){m.lastChild.textContent='Could not reach AI. Check your connection.'})}
  b.querySelector('.b').onclick=go;i.onkeydown=function(e){if(e.key=='Enter')go()}})};
 apps.remote=function(){win('Remote',460,540,function(b,e){
-var N=window.NB;if(!N||!N.me){b.textContent='Log in first (use the Enter Nebula screen).';return}
+var N=window.NB;if(!N||!N.me){needAccount(b,e,function(){apps.remote()});return}
 var CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'}]},un=[],pc,dc,stream,hw,code,ctl=0,asked=0,nhi=0,nvi=0,last,vctl=0,vcode,vpc,vdc,lm=0;
 function h(t,x,c){var d=document.createElement(t);if(x!=null)d.textContent=x;if(c)d.style.cssText=c;return d}
 function btn(t,f){var x=h('button',t,'margin:.2rem .2rem .2rem 0');x.className='b';x.onclick=f;return x}
@@ -735,7 +737,7 @@ e.cleanup=function(){hostStop();vstop()}})};
 apps.chat=function(){win('Chat',440,560,function(b,e){
 var N=window.NB,RC={owner:'#ffd34d',admin:'#ff6b9d','co owner':'#ff9a3d','link maker':'#4dd8ff',friend:'#6fe39a',member:'#a0a0b8'},MIN={chat:0,dm:1,links:2,ann:3},RK=['member','friend','link maker','admin','co owner','owner'],EM=['\uD83D\uDC4D','\u2764\uFE0F','\uD83D\uDE02','\uD83D\uDD25'],TT={shop:'\uD83D\uDED2 Shop',tk:'\uD83C\uDFAB Tickets',chat:'\uD83D\uDCAC Chat',ann:'\uD83D\uDCE2 News',links:'\uD83D\uDD17 Links',dm:'\u2709\uFE0F DM',top:'\uD83C\uDFC6 Top',me:'\uD83D\uDC64 Me',adm:'\uD83D\uDC51 Admin'},ch='chat',rep='',dmWith='',tkSeq=0,tkMsgs=[],tun=null;
 b.style.display='flex';b.style.flexDirection='column';
-if(!N||!N.me){b.textContent='Log in first (use the Enter Nebula screen).';return}
+if(!N||!N.me){needAccount(b,e,function(){apps.chat()});return}
 function h(t,x,c){var d=document.createElement(t);if(x!=null)d.textContent=x;if(c)d.style.cssText=c;return d}
 var hd=h('div',null,'display:flex;align-items:center;gap:.5rem;font-size:.8rem'),xb=h('div',null,'height:100%;background:#9d86ff;border-radius:3px;transition:width .3s'),xw=h('div',null,'height:5px;background:rgba(255,255,255,.12);border-radius:3px;margin:.3rem 0'),tb=h('div',null,'display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.3rem'),log=h('div',null,'flex:1;overflow:auto;background:rgba(0,0,0,.25);border-radius:8px;padding:.5rem;font-size:.85rem'),cp=h('div',null,'margin-top:.4rem;display:flex;gap:.3rem;flex-wrap:wrap');
 xw.appendChild(xb);[hd,xw,tb,log,cp].forEach(function(x){b.appendChild(x)});
@@ -853,11 +855,11 @@ document.querySelectorAll('[data-app]').forEach(function(d){d.title='Click: open
 </script>
 <style>
 #nb-login input,#nb-login button{padding:.7rem;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}
-#nb-login input{cursor:text}#nb-go{background:#7c5cff!important}
+#nb-login input{cursor:text}#nb-go{background:#7c5cff!important}#nb-guest{background:transparent!important}#nb-guest:hover{background:rgba(255,255,255,.08)!important}
 #nb-toast{position:fixed;right:.8rem;bottom:3.4rem;z-index:400;display:flex;flex-direction:column;gap:.4rem}
 #nb-toast div{background:rgba(20,16,40,.95);color:#fff;border:1px solid #7c5cff;border-radius:8px;padding:.5rem .8rem;font-size:.8rem;max-width:260px}
 </style>
-<div id="nb-login" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(5,4,10,.95);align-items:center;justify-content:center;color:#fff"><div style="width:min(340px,90vw);display:flex;flex-direction:column;gap:.6rem;text-align:center"><h2 style="letter-spacing:.2em;margin:0 0 .4rem">NEBULA</h2><div style="display:flex;gap:.4rem"><button id="nb-tl" style="flex:1">Login</button><button id="nb-ts" style="flex:1">Sign up</button></div><input id="nb-u" placeholder="Username" autocomplete="username" maxlength="16"><input id="nb-p" type="password" placeholder="Password" autocomplete="current-password"><label id="nb-rl" style="display:none;font-size:.75rem;text-align:left"><input type="checkbox" id="nb-ag"> I agree to the chat rules: be kind, no spam, no hate or harassment, no sharing personal info. Owners can mute or ban anyone who breaks them.</label><button id="nb-go">Login</button><div id="nb-m" style="font-size:.8rem;min-height:1.2em;color:#fb6"></div></div></div>
+<div id="nb-login" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(5,4,10,.95);align-items:center;justify-content:center;color:#fff"><div style="width:min(340px,90vw);display:flex;flex-direction:column;gap:.6rem;text-align:center"><h2 style="letter-spacing:.2em;margin:0 0 .4rem">NEBULA</h2><div style="display:flex;gap:.4rem"><button id="nb-tl" style="flex:1">Login</button><button id="nb-ts" style="flex:1">Sign up</button></div><input id="nb-u" placeholder="Username" autocomplete="username" maxlength="16"><input id="nb-p" type="password" placeholder="Password" autocomplete="current-password"><label id="nb-rl" style="display:none;font-size:.75rem;text-align:left"><input type="checkbox" id="nb-ag"> I agree to the chat rules: be kind, no spam, no hate or harassment, no sharing personal info. Owners can mute or ban anyone who breaks them.</label><button id="nb-go">Login</button><button id="nb-guest">Continue as guest</button><div style="font-size:.75rem;opacity:.6">Guests can use everything except Chat and Remote.</div><div id="nb-m" style="font-size:.8rem;min-height:1.2em;color:#fb6"></div></div></div>
 <div id="nb-toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/convex@1.17.4/dist/browser.bundle.js"></script>
 <script>
@@ -885,7 +887,7 @@ function notes(){var p=$('notif-panel');if(!p)return;if(p.getAttribute('data-ori
  if(NB.me&&(NB.me.role=='co owner'||NB.me.role=='owner')){var b=document.createElement('button');b.textContent='Edit updates';b.className='b';b.style.cssText='margin-top:.4rem;padding:.3rem .6rem;border-radius:6px;cursor:pointer';b.onclick=function(){var v=prompt('Update text (one line per item):',NB.note||'');if(v!==null)NB.call('setSetting',{key:'update',value:v}).catch(fail)};p.appendChild(b)}}
 function note(m){if(NB.view==m.ch&&document.hasFocus())return;NB.unread++;document.title='('+NB.unread+') '+base;beep();var t={dm:'\u2709\uFE0F ',chat:'\uD83D\uDCAC ',ann:'\uD83D\uDCE2 Announcement from ',links:'\uD83D\uDD17 '}[m.ch]+m.n;
  try{if(Notification.permission=='granted'){new Notification(t,{body:(m.t||m.url).slice(0,100)});return}}catch(x){}toast(t+': '+(m.t||m.url).slice(0,80))}
-function begin(tk,me){token=tk;ls('nb-token',tk);NB.me=me;$('nb-login').style.display='none';var c=cl();unsub.forEach(function(f){try{f()}catch(x){}});unsub=[];
+function begin(tk,me){token=tk;ls('nb-token',tk);NB.me=me;NB.guest=false;$('nb-login').style.display='none';var c=cl();unsub.forEach(function(f){try{f()}catch(x){}});unsub=[];
  ['chat','ann','links','dm'].forEach(function(ch){var first=1,seen={};unsub.push(c.onUpdate('chat:list',{token:tk,ch:ch},function(rows){if(!rows)return;rows.forEach(function(m){if(!seen[m.id]){seen[m.id]=1;if(!first&&NB.me&&m.n!=NB.me.n&&ping(m))note(m)}});first=0;NB.hist[ch]=rows;emit({type:'history'})},fail))});
  unsub.push(c.onUpdate('chat:me',{token:tk},function(m){if(m===null)return out(true);var ch=!NB.me||NB.me.role!=m.role;NB.me=m;if(ch)notes();emit({type:ch?'role':'me'})},fail));
  unsub.push(c.onUpdate('chat:users',{token:tk},function(u){NB.users=u;emit({type:'users'})},fail));
@@ -903,7 +905,8 @@ $('nb-tl').onclick=function(){mode_('login')};$('nb-ts').onclick=function(){mode
 function go(){try{if(Notification.permission=='default')Notification.requestPermission()}catch(x){}
  var u=$('nb-u').value.trim(),p=$('nb-p').value;if(!u||!p)return msg('Enter a username and password');if(mode=='signup'&&!$('nb-ag').checked)return msg('Please agree to the chat rules');msg('...');
  try{cl().mutation('chat:'+mode,{u:u,p:p,agree:$('nb-ag').checked}).then(function(r){begin(r.token,r.me)}).catch(fail)}catch(e){fail(e)}}
-$('nb-go').onclick=go;$('nb-p').onkeydown=function(e){if(e.key=='Enter')go()};
+$('nb-go').onclick=go;
+$('nb-guest').onclick=function(){NB.guest=true;msg('');$('nb-login').style.display='none';var f=after;after=null;if(f)f()};$('nb-p').onkeydown=function(e){if(e.key=='Enter')go()};
 window.NBlogin=function(done){after=done;mode_('login');var t=ls('nb-token');
  if(t){try{cl().query('chat:me',{token:t}).then(function(m){if(m)begin(t,m);else{ls('nb-token',null);$('nb-login').style.display='flex'}}).catch(function(){$('nb-login').style.display='flex'})}catch(e){$('nb-login').style.display='flex';fail(e)}return}
  $('nb-login').style.display='flex'}
