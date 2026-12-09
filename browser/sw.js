@@ -9,6 +9,20 @@ importScripts(SCRAMJET + "scramjet.all.js");
 const { ScramjetServiceWorker } = $scramjetLoadWorker();
 const scramjet = new ScramjetServiceWorker();
 
+// Scramjet sends each cookie a site sets to the proxied page and waits for the
+// page to confirm before handing over the file. Browsers hold those messages
+// until the page has finished parsing, which can't happen until its style
+// sheets and scripts arrive, so pages like Wikipedia stalled for minutes. The
+// cookie is still saved here and reaches the page once it's ready; just don't
+// wait more than a moment for the reply.
+const dispatchAndWait = ScramjetServiceWorker.prototype.dispatch;
+ScramjetServiceWorker.prototype.dispatch = function (client, message) {
+	return Promise.race([
+		dispatchAndWait.call(this, client, message),
+		new Promise((resolve) => setTimeout(resolve, 300)),
+	]);
+};
+
 // Proxied pages load Scramjet's rewriter (WebAssembly) with a <script> tag.
 // Scramjet only turns that into JavaScript when the file is on this site,
 // so do the same here for the copy on jsDelivr.
