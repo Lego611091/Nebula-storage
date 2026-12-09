@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
+		/>
+		<title>Nebula Proxy</title>
+		<!-- Single-file build: the only other file needed is sw.js next to this page. -->
+		<meta name="theme-color" content="#07041a" />
+		<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4gPGRlZnM+IDxyYWRpYWxHcmFkaWVudCBpZD0iY29yZSIgY3g9IjUwJSIgY3k9IjQ1JSIgcj0iNTUlIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmN2ZmIi8+IDxzdG9wIG9mZnNldD0iLjI1IiBzdG9wLWNvbG9yPSIjZjBhNmZmIi8+IDxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiM4YjVjZjYiLz4gPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmIxYjZiIi8+IDwvcmFkaWFsR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPiA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzOGJkZjgiIHN0b3Atb3BhY2l0eT0iMCIvPiA8c3RvcCBvZmZzZXQ9Ii4zIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+IDxzdG9wIG9mZnNldD0iLjciIHN0b3AtY29sb3I9IiNmNDcyYjYiLz4gPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjQ3MmI2IiBzdG9wLW9wYWNpdHk9IjAiLz4gPC9saW5lYXJHcmFkaWVudD4gPGZpbHRlciBpZD0iZ2xvdyIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+IDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQiIHJlc3VsdD0iYiIvPiA8ZmVNZXJnZT48ZmVNZXJnZU5vZGUgaW49ImIiLz48ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz48L2ZlTWVyZ2U+IDwvZmlsdGVyPiA8L2RlZnM+IDxnIGZpbHRlcj0idXJsKCNnbG93KSI+IDxlbGxpcHNlIGN4PSI2NCIgY3k9IjY2IiByeD0iNTgiIHJ5PSIxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI3JpbmcpIiBzdHJva2Utd2lkdGg9IjUiIHRyYW5zZm9ybT0icm90YXRlKC0xOCA2NCA2NikiLz4gPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMzAiIGZpbGw9InVybCgjY29yZSkiLz4gPHBhdGggZD0iTTYgNjYgQTU4IDE2IDAgMCAwIDEyMiA2NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI3JpbmcpIiBzdHJva2Utd2lkdGg9IjUiIHRyYW5zZm9ybT0icm90YXRlKC0xOCA2NCA2NikiLz4gPC9nPiA8Y2lyY2xlIGN4PSIyMiIgY3k9IjI0IiByPSIyIiBmaWxsPSIjZmZmIi8+IDxjaXJjbGUgY3g9IjEwNCIgY3k9IjE4IiByPSIxLjUiIGZpbGw9IiNmZmYiLz4gPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTAwIiByPSIyIiBmaWxsPSIjYzRiNWZkIi8+IDxjaXJjbGUgY3g9IjE4IiBjeT0iMTA0IiByPSIxLjIiIGZpbGw9IiNmZmYiLz4gPC9zdmc+" />
+
+		<script src="https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist/scramjet.all.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/@mercuryworkshop/bare-mux@2.1.9/dist/index.js"></script>
+		<style>
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap");
+
+:root {
+	--bg: #07041a;
+	--text: #ece8ff;
+	--muted: #a59cc9;
+	--violet: #8b5cf6;
+	--pink: #f472b6;
+	--cyan: #38bdf8;
+	--glass: rgba(24, 16, 58, 0.55);
+	--glass-border: rgba(196, 181, 253, 0.22);
+	color-scheme: dark;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+	margin: 0;
+	color: var(--text);
+	background: var(--bg);
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	overflow-x: hidden;
+}
+
+a {
+	color: #c4b5fd;
+	text-decoration: none;
+}
+a:hover {
+	color: #fff;
+	text-decoration: underline;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+}
+
+/* ---------- Background ---------- */
+
+#stars {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	z-index: -1;
+}
+
+.nebula-glow {
+	position: fixed;
+	inset: -20%;
+	z-index: -2;
+	background:
+		radial-gradient(40% 35% at 25% 30%, rgba(139, 92, 246, 0.45), transparent 70%),
+		radial-gradient(35% 30% at 75% 25%, rgba(244, 114, 182, 0.35), transparent 70%),
+		radial-gradient(45% 40% at 60% 80%, rgba(56, 189, 248, 0.25), transparent 70%),
+		radial-gradient(30% 25% at 15% 85%, rgba(217, 70, 239, 0.25), transparent 70%),
+		var(--bg);
+	filter: blur(30px);
+	animation: drift 40s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+	from {
+		transform: translate(0, 0) rotate(0deg) scale(1);
+	}
+	to {
+		transform: translate(3%, -2%) rotate(6deg) scale(1.08);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nebula-glow {
+		animation: none;
+	}
+}
+
+/* ---------- Layout ---------- */
+
+.topbar {
+	display: flex;
+	justify-content: flex-end;
+	padding: 16px 20px 0;
+}
+
+.hero {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 24px 16px 40px;
+	text-align: center;
+}
+
+.logo {
+	width: 120px;
+	height: 120px;
+	filter: drop-shadow(0 0 24px rgba(167, 139, 250, 0.6));
+	animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+	50% {
+		transform: translateY(-8px);
+	}
+}
+
+.title {
+	margin: 12px 0 6px;
+	font-size: clamp(2.4rem, 7vw, 4.2rem);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	background: linear-gradient(90deg, #c4b5fd, #f0abfc 45%, #7dd3fc);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.35));
+}
+
+.tagline {
+	margin: 0 0 32px;
+	color: var(--muted);
+	font-size: 1.05rem;
+}
+
+/* ---------- Search bar ---------- */
+
+.search {
+	display: flex;
+	align-items: center;
+	width: min(640px, 100%);
+	padding: 6px;
+	border-radius: 999px;
+	background: var(--glass);
+	border: 1px solid var(--glass-border);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+	box-shadow:
+		0 0 0 1px rgba(139, 92, 246, 0.08),
+		0 10px 40px rgba(76, 29, 149, 0.45);
+	transition:
+		border-color 0.2s,
+		box-shadow 0.2s;
+}
+
+.search:focus-within {
+	border-color: rgba(216, 180, 254, 0.6);
+	box-shadow:
+		0 0 0 4px rgba(139, 92, 246, 0.2),
+		0 10px 50px rgba(139, 92, 246, 0.5);
+}
+
+.engine select {
+	appearance: none;
+	-webkit-appearance: none;
+	border: none;
+	border-radius: 999px;
+	padding: 10px 30px 10px 16px;
+	font: inherit;
+	font-size: 0.9rem;
+	color: var(--text);
+	cursor: pointer;
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23c4b5fd' stroke-width='2.5' d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+			no-repeat right 10px center / 12px,
+		rgba(139, 92, 246, 0.22);
+}
+
+.engine select:focus-visible {
+	outline: 2px solid #c4b5fd;
+}
+
+.engine select option {
+	background: #1a1238;
+	color: var(--text);
+}
+
+.search input {
+	flex: 1;
+	min-width: 0;
+	border: none;
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+	font-size: 1.05rem;
+	padding: 12px 14px;
+	outline: none;
+}
+
+.search input::placeholder {
+	color: #8b80b5;
+}
+
+.go {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border: none;
+	border-radius: 50%;
+	color: #fff;
+	cursor: pointer;
+	background: linear-gradient(135deg, var(--violet), var(--pink));
+	box-shadow: 0 4px 18px rgba(236, 72, 153, 0.4);
+	transition: transform 0.15s;
+}
+
+.go:hover {
+	transform: scale(1.07);
+}
+
+/* ---------- Quick links ---------- */
+
+.quick {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+	margin-top: 22px;
+}
+
+.quick button {
+	font: inherit;
+	font-size: 0.9rem;
+	color: var(--text);
+	padding: 8px 16px;
+	border-radius: 999px;
+	border: 1px solid var(--glass-border);
+	background: rgba(24, 16, 58, 0.4);
+	cursor: pointer;
+	transition:
+		background 0.2s,
+		border-color 0.2s;
+}
+
+.quick button:hover {
+	background: rgba(139, 92, 246, 0.3);
+	border-color: rgba(216, 180, 254, 0.5);
+}
+
+/* ---------- Errors ---------- */
+
+.error-box {
+	max-width: 640px;
+	margin-top: 18px;
+}
+
+#sj-error {
+	color: #fda4af;
+	white-space: pre-wrap;
+	margin: 0;
+}
+
+#sj-error-code {
+	font-size: 12px;
+	color: var(--muted);
+	white-space: pre-wrap;
+	font-family: ui-monospace, "Courier New", monospace;
+}
+
+/* ---------- Buttons ---------- */
+
+.icon-btn {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	border: 1px solid var(--glass-border);
+	background: var(--glass);
+	color: var(--text);
+	cursor: pointer;
+	backdrop-filter: blur(10px);
+	transition: background 0.2s;
+}
+
+.icon-btn:hover {
+	background: rgba(139, 92, 246, 0.35);
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px 24px;
+	padding: 16px 24px 20px;
+	color: var(--muted);
+	font-size: 0.85rem;
+}
+
+/* ---------- Browsing view ---------- */
+
+#browser {
+	position: fixed;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	background: var(--bg);
+	z-index: 10;
+}
+
+#browser[hidden] {
+	display: none;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 10px;
+	background: rgba(14, 9, 38, 0.92);
+	border-bottom: 1px solid var(--glass-border);
+}
+
+.toolbar .icon-btn {
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+}
+
+.nav-url {
+	flex: 1;
+	min-width: 0;
+}
+
+.nav-url input {
+	width: 100%;
+	padding: 8px 14px;
+	border-radius: 999px;
+	border: 1px solid var(--glass-border);
+	background: rgba(24, 16, 58, 0.7);
+	color: var(--text);
+	font: inherit;
+	font-size: 0.9rem;
+	outline: none;
+}
+
+.nav-url input:focus {
+	border-color: rgba(216, 180, 254, 0.6);
+}
+
+#sj-frame {
+	flex: 1;
+	width: 100%;
+	border: none;
+	background: #fff;
+}
+
+/* ---------- Settings dialog ---------- */
+
+dialog {
+	width: min(460px, calc(100% - 32px));
+	padding: 0;
+	border-radius: 20px;
+	border: 1px solid var(--glass-border);
+	background: rgba(20, 13, 48, 0.95);
+	color: var(--text);
+	box-shadow: 0 20px 80px rgba(76, 29, 149, 0.6);
+}
+
+dialog::backdrop {
+	background: rgba(4, 2, 16, 0.6);
+	backdrop-filter: blur(4px);
+}
+
+.settings-body {
+	display: flex;
+	flex-direction: column;
+	padding: 24px;
+}
+
+.settings-body h2 {
+	margin: 0 0 18px;
+	font-size: 1.4rem;
+}
+
+.settings-body label {
+	font-size: 0.85rem;
+	color: var(--muted);
+	margin: 12px 0 6px;
+}
+
+.settings-body select,
+.settings-body input {
+	font: inherit;
+	padding: 10px 12px;
+	border-radius: 10px;
+	border: 1px solid var(--glass-border);
+	background: rgba(7, 4, 26, 0.7);
+	color: var(--text);
+	outline: none;
+}
+
+.settings-body select:focus,
+.settings-body input:focus {
+	border-color: rgba(216, 180, 254, 0.6);
+}
+
+.hint {
+	font-size: 0.8rem;
+	color: var(--muted);
+	margin: 8px 0 0;
+}
+
+.hint code {
+	overflow-wrap: anywhere;
+}
+
+.settings-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 22px;
+}
+
+.settings-actions button {
+	font: inherit;
+	padding: 9px 18px;
+	border-radius: 999px;
+	cursor: pointer;
+	border: 1px solid var(--glass-border);
+	color: var(--text);
+}
+
+.ghost {
+	background: transparent;
+}
+
+.primary {
+	background: linear-gradient(135deg, var(--violet), var(--pink));
+	border-color: transparent !important;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 520px) {
+	.engine select {
+		max-width: 108px;
+		padding-left: 12px;
+	}
+	.logo {
+		width: 92px;
+		height: 92px;
+	}
+	footer {
+		justify-content: center;
+		text-align: center;
+	}
+}
+		</style>
+	</head>
+
+	<body>
+		<canvas id="stars" aria-hidden="true"></canvas>
+		<div class="nebula-glow" aria-hidden="true"></div>
+
+		<header class="topbar">
+			<button id="settings-open" class="icon-btn" title="Settings" aria-label="Settings">
+				<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+			</button>
+		</header>
+
+		<main class="hero">
+			<img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4gPGRlZnM+IDxyYWRpYWxHcmFkaWVudCBpZD0iY29yZSIgY3g9IjUwJSIgY3k9IjQ1JSIgcj0iNTUlIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmN2ZmIi8+IDxzdG9wIG9mZnNldD0iLjI1IiBzdG9wLWNvbG9yPSIjZjBhNmZmIi8+IDxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiM4YjVjZjYiLz4gPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmIxYjZiIi8+IDwvcmFkaWFsR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPiA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzOGJkZjgiIHN0b3Atb3BhY2l0eT0iMCIvPiA8c3RvcCBvZmZzZXQ9Ii4zIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+IDxzdG9wIG9mZnNldD0iLjciIHN0b3AtY29sb3I9IiNmNDcyYjYiLz4gPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjQ3MmI2IiBzdG9wLW9wYWNpdHk9IjAiLz4gPC9saW5lYXJHcmFkaWVudD4gPGZpbHRlciBpZD0iZ2xvdyIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+IDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQiIHJlc3VsdD0iYiIvPiA8ZmVNZXJnZT48ZmVNZXJnZU5vZGUgaW49ImIiLz48ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz48L2ZlTWVyZ2U+IDwvZmlsdGVyPiA8L2RlZnM+IDxnIGZpbHRlcj0idXJsKCNnbG93KSI+IDxlbGxpcHNlIGN4PSI2NCIgY3k9IjY2IiByeD0iNTgiIHJ5PSIxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI3JpbmcpIiBzdHJva2Utd2lkdGg9IjUiIHRyYW5zZm9ybT0icm90YXRlKC0xOCA2NCA2NikiLz4gPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMzAiIGZpbGw9InVybCgjY29yZSkiLz4gPHBhdGggZD0iTTYgNjYgQTU4IDE2IDAgMCAwIDEyMiA2NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI3JpbmcpIiBzdHJva2Utd2lkdGg9IjUiIHRyYW5zZm9ybT0icm90YXRlKC0xOCA2NCA2NikiLz4gPC9nPiA8Y2lyY2xlIGN4PSIyMiIgY3k9IjI0IiByPSIyIiBmaWxsPSIjZmZmIi8+IDxjaXJjbGUgY3g9IjEwNCIgY3k9IjE4IiByPSIxLjUiIGZpbGw9IiNmZmYiLz4gPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTAwIiByPSIyIiBmaWxsPSIjYzRiNWZkIi8+IDxjaXJjbGUgY3g9IjE4IiBjeT0iMTA0IiByPSIxLjIiIGZpbGw9IiNmZmYiLz4gPC9zdmc+" alt="" />
+			<h1 class="title">Nebula Proxy</h1>
+			<p class="tagline">Explore the web from beyond the stars.</p>
+
+			<form id="sj-form" class="search" autocomplete="off">
+				<label class="engine" title="Search engine">
+					<span class="sr-only">Search engine</span>
+					<select id="sj-search-engine"></select>
+				</label>
+				<input
+					id="sj-address"
+					type="text"
+					placeholder="Search"
+					aria-label="Search"
+					autofocus
+				/>
+				<button type="submit" class="go" aria-label="Go">
+					<svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+				</button>
+			</form>
+
+			<div class="quick">
+				<button type="button" data-url="https://www.youtube.com">YouTube</button>
+				<button type="button" data-url="https://www.reddit.com">Reddit</button>
+				<button type="button" data-url="https://discord.com/app">Discord</button>
+				<button type="button" data-url="https://open.spotify.com">Spotify</button>
+				<button type="button" data-url="https://en.wikipedia.org">Wikipedia</button>
+			</div>
+
+			<div class="error-box">
+				<p id="sj-error"></p>
+				<pre id="sj-error-code"></pre>
+			</div>
+		</main>
+
+		<footer>
+			<span>Nebula Proxy &middot; Powered by <a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a> &copy; MW 2025</span>
+			<span>
+				<a title="Source code for Nebula Proxy" href="https://github.com/Lego611091/nebula-proxy">GitHub</a>
+				&middot;
+				<a title="License information" href="https://github.com/Lego611091/nebula-proxy/blob/main/LICENSE">License</a>
+			</span>
+		</footer>
+
+		<!-- Browsing toolbar, shown while a site is open -->
+		<div id="browser" hidden>
+			<nav class="toolbar">
+				<button id="nav-home" class="icon-btn" title="Home" aria-label="Home">
+					<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+				</button>
+				<button id="nav-back" class="icon-btn" title="Back" aria-label="Back">
+					<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>
+				</button>
+				<button id="nav-forward" class="icon-btn" title="Forward" aria-label="Forward">
+					<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+				</button>
+				<button id="nav-reload" class="icon-btn" title="Reload" aria-label="Reload">
+					<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+				</button>
+				<form id="nav-form" class="nav-url">
+					<input id="nav-address" type="text" aria-label="Address" autocomplete="off" />
+				</form>
+			</nav>
+		</div>
+
+		<!-- Settings -->
+		<dialog id="settings">
+			<form method="dialog" class="settings-body">
+				<h2>Settings</h2>
+
+				<label for="settings-engine">Search engine</label>
+				<select id="settings-engine"></select>
+
+				<label for="settings-wisp">Wisp server</label>
+				<input id="settings-wisp" type="text" spellcheck="false" placeholder="wss://example.com/wisp/" />
+				<p class="hint">
+					The server that carries your traffic. Leave empty to use the default
+					(<code id="settings-wisp-default"></code>).
+				</p>
+
+				<div class="settings-actions">
+					<button type="button" id="settings-reset" class="ghost">Reset</button>
+					<button type="submit" id="settings-save" value="save" class="primary">Save</button>
+				</div>
+			</form>
+		</dialog>
+		<script>
+"use strict";
+
+// Everything heavy is loaded from jsDelivr, pinned to exact versions.
+const CDN = "https://cdn.jsdelivr.net/npm/";
+const SCRAMJET = CDN + "@mercuryworkshop/scramjet@1.1.0/dist/";
+const BAREMUX = CDN + "@mercuryworkshop/bare-mux@2.1.9/dist/";
+const LIBCURL = CDN + "@mercuryworkshop/libcurl-transport@1.5.2/dist/index.mjs";
+
+/**
+ * Site-wide settings.
+ *
+ * BASE is the folder this site is served from, worked out from where this
+ * page lives, so the site works at the root of a domain ("/") and on a
+ * GitHub Pages project site ("/Scramjet-App/") without any changes.
+ */
+const BASE = new URL(".", location.href).pathname;
+
+const SITE_NAME = "Nebula Proxy";
+
+/**
+ * Wisp server that carries the traffic. This single-file version has no
+ * backend of its own. Visitors can change it in Settings.
+ */
+const PUBLIC_WISP_SERVER = "wss://wisp.mercurywork.shop/";
+
+function defaultWispServer() {
+	return PUBLIC_WISP_SERVER;
+}
+
+const SEARCH_ENGINES = {
+	duckduckgo: { name: "DuckDuckGo", url: "https://duckduckgo.com/?q=%s" },
+	bing: { name: "Bing", url: "https://www.bing.com/search?q=%s" },
+	brave: { name: "Brave", url: "https://search.brave.com/search?q=%s" },
+};
+
+const settings = {
+	get engine() {
+		const id = localStorage.getItem("nebula:engine");
+		return id in SEARCH_ENGINES ? id : "duckduckgo";
+	},
+	set engine(id) {
+		localStorage.setItem("nebula:engine", id);
+	},
+	get wisp() {
+		return localStorage.getItem("nebula:wisp") || defaultWispServer();
+	},
+	set wisp(url) {
+		if (url) localStorage.setItem("nebula:wisp", url);
+		else localStorage.removeItem("nebula:wisp");
+	},
+};
+
+const stockSW = BASE + "sw.js";
+
+/**
+ * List of hostnames that are allowed to run serviceworkers on http://
+ */
+const swAllowedHostnames = ["localhost", "127.0.0.1"];
+
+/**
+ * Global util
+ */
+async function registerSW() {
+	if (!navigator.serviceWorker) {
+		if (
+			location.protocol !== "https:" &&
+			!swAllowedHostnames.includes(location.hostname)
+		)
+			throw new Error("Service workers cannot be registered without https.");
+
+		throw new Error("Your browser doesn't support service workers.");
+	}
+
+	await navigator.serviceWorker.register(stockSW, { scope: BASE });
+}
+
+
+const form = document.getElementById("sj-form");
+const address = document.getElementById("sj-address");
+const engineSelect = document.getElementById("sj-search-engine");
+const error = document.getElementById("sj-error");
+const errorCode = document.getElementById("sj-error-code");
+
+const browser = document.getElementById("browser");
+const navForm = document.getElementById("nav-form");
+const navAddress = document.getElementById("nav-address");
+
+const { ScramjetController } = $scramjetLoadController();
+
+const scramjet = new ScramjetController({
+	prefix: BASE + "scramjet/",
+	files: {
+		wasm: SCRAMJET + "scramjet.wasm.wasm",
+		all: SCRAMJET + "scramjet.all.js",
+		sync: SCRAMJET + "scramjet.sync.js",
+	},
+});
+
+scramjet.init();
+
+// Browsers won't start a shared worker straight from another site, so a tiny
+// worker made on this page loads bare-mux's worker code from jsDelivr.
+const bareMuxWorker = URL.createObjectURL(
+	new Blob([`importScripts(${JSON.stringify(BAREMUX + "worker.js")});`], { type: "text/javascript" })
+);
+const connection = new BareMux.BareMuxConnection(bareMuxWorker);
+const transportUrl = LIBCURL;
+
+/* ---------- Search engines ---------- */
+
+function fillEngineSelect(select) {
+	select.innerHTML = "";
+	for (const [id, engine] of Object.entries(SEARCH_ENGINES)) {
+		const option = document.createElement("option");
+		option.value = id;
+		option.textContent = engine.name;
+		select.append(option);
+	}
+	select.value = settings.engine;
+}
+
+function updatePlaceholder() {
+	address.placeholder = "Search with " + SEARCH_ENGINES[settings.engine].name;
+}
+
+fillEngineSelect(engineSelect);
+updatePlaceholder();
+engineSelect.addEventListener("change", () => {
+	settings.engine = engineSelect.value;
+	updatePlaceholder();
+});
+
+/**
+ * Everything typed goes to the chosen search engine, even things that look
+ * like a website ("youtube.com"). The only exception is a full link that
+ * starts with http:// or https://, such as a pasted link or the address
+ * already shown in the toolbar, which opens directly.
+ */
+function toUrl(input) {
+	const text = input.trim();
+	if (/^https?:\/\/\S+$/i.test(text)) {
+		try {
+			return new URL(text).toString();
+		} catch {
+			// not a valid link; search for it instead
+		}
+	}
+	return SEARCH_ENGINES[settings.engine].url.replace("%s", encodeURIComponent(text));
+}
+
+/* ---------- Proxy ---------- */
+
+let frame = null;
+let activeWisp = null;
+
+async function setupTransport() {
+	const wisp = settings.wisp;
+	if (activeWisp === wisp && (await connection.getTransport()) === transportUrl) return;
+	await connection.setTransport(transportUrl, [{ websocket: wisp }]);
+	await waitForTransport();
+	activeWisp = wisp;
+}
+
+/**
+ * libcurl finishes loading its WebAssembly in the background after the
+ * transport is set. A page requested before then hangs, so wait until a
+ * test request gets past the "not loaded yet" check. localhost is used
+ * because Wisp servers refuse it right away, so no real site is contacted.
+ */
+async function waitForTransport(timeoutMs = 30000) {
+	const client = new BareMux.BareClient();
+	const deadline = Date.now() + timeoutMs;
+	while (Date.now() < deadline) {
+		try {
+			// Getting stuck on the network also means libcurl has loaded.
+			await Promise.race([
+				client.fetch("https://localhost/"),
+				new Promise((resolve) => setTimeout(resolve, 3000)),
+			]);
+			return;
+		} catch (err) {
+			if (!/not loaded/i.test(String(err))) return;
+		}
+		await new Promise((r) => setTimeout(r, 250));
+	}
+	throw new Error("The proxy engine took too long to load.");
+}
+
+async function open(url) {
+	error.textContent = "";
+	errorCode.textContent = "";
+
+	try {
+		await registerSW();
+	} catch (err) {
+		error.textContent = "Failed to register service worker.";
+		errorCode.textContent = err.toString();
+		throw err;
+	}
+
+	try {
+		await setupTransport();
+	} catch (err) {
+		error.textContent = "Couldn't connect to the Wisp server. Check it in Settings.";
+		errorCode.textContent = err.toString();
+		throw err;
+	}
+
+	if (!frame) {
+		frame = scramjet.createFrame();
+		frame.frame.id = "sj-frame";
+		browser.append(frame.frame);
+		frame.addEventListener("urlchange", (e) => {
+			navAddress.value = e.url;
+		});
+	}
+
+	browser.hidden = false;
+	document.body.classList.add("browsing");
+	navAddress.value = url;
+	frame.go(url);
+}
+
+function goHome() {
+	browser.hidden = true;
+	document.body.classList.remove("browsing");
+	if (frame) {
+		frame.frame.remove();
+		frame = null;
+	}
+	address.focus();
+}
+
+form.addEventListener("submit", (event) => {
+	event.preventDefault();
+	if (!address.value.trim()) return;
+	open(toUrl(address.value));
+});
+
+navForm.addEventListener("submit", (event) => {
+	event.preventDefault();
+	if (!navAddress.value.trim()) return;
+	open(toUrl(navAddress.value));
+});
+
+document.querySelectorAll(".quick button").forEach((btn) => {
+	btn.addEventListener("click", () => open(btn.dataset.url));
+});
+
+document.getElementById("nav-home").addEventListener("click", goHome);
+document.getElementById("nav-back").addEventListener("click", () => frame?.back());
+document.getElementById("nav-forward").addEventListener("click", () => frame?.forward());
+document.getElementById("nav-reload").addEventListener("click", () => frame?.reload());
+
+/* ---------- Settings ---------- */
+
+const dialog = document.getElementById("settings");
+const settingsEngine = document.getElementById("settings-engine");
+const settingsWisp = document.getElementById("settings-wisp");
+
+document.getElementById("settings-wisp-default").textContent = defaultWispServer();
+
+document.getElementById("settings-open").addEventListener("click", () => {
+	fillEngineSelect(settingsEngine);
+	settingsWisp.value = localStorage.getItem("nebula:wisp") || "";
+	dialog.showModal();
+});
+
+document.getElementById("settings-reset").addEventListener("click", () => {
+	settingsEngine.value = "duckduckgo";
+	settingsWisp.value = "";
+});
+
+dialog.addEventListener("close", () => {
+	if (dialog.returnValue !== "save") return;
+	settings.engine = settingsEngine.value;
+	engineSelect.value = settings.engine;
+	updatePlaceholder();
+
+	const wisp = settingsWisp.value.trim();
+	if (wisp && !/^wss?:\/\//i.test(wisp)) {
+		error.textContent = "The Wisp server must start with wss:// or ws://";
+		return;
+	}
+	settings.wisp = wisp;
+});
+
+// Close the dialog when clicking the backdrop
+dialog.addEventListener("click", (e) => {
+	if (e.target === dialog) dialog.close();
+});
+
+/* ---------- Starfield ---------- */
+
+(function starfield() {
+	const canvas = document.getElementById("stars");
+	const ctx = canvas.getContext("2d");
+	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	let stars = [];
+
+	function resize() {
+		const dpr = Math.min(devicePixelRatio || 1, 2);
+		canvas.width = innerWidth * dpr;
+		canvas.height = innerHeight * dpr;
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		const count = Math.round((innerWidth * innerHeight) / 4000);
+		stars = Array.from({ length: count }, () => ({
+			x: Math.random() * innerWidth,
+			y: Math.random() * innerHeight,
+			r: Math.random() * 1.3 + 0.2,
+			phase: Math.random() * Math.PI * 2,
+			speed: Math.random() * 0.02 + 0.005,
+			drift: Math.random() * 0.08 + 0.02,
+		}));
+	}
+
+	function draw() {
+		ctx.clearRect(0, 0, innerWidth, innerHeight);
+		for (const s of stars) {
+			s.phase += s.speed;
+			if (!reduceMotion) {
+				s.x -= s.drift;
+				if (s.x < -2) s.x = innerWidth + 2;
+			}
+			ctx.globalAlpha = 0.45 + Math.sin(s.phase) * 0.4;
+			ctx.fillStyle = "#fff";
+			ctx.beginPath();
+			ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+			ctx.fill();
+		}
+		if (!document.body.classList.contains("browsing") && !reduceMotion) {
+			requestAnimationFrame(draw);
+		} else {
+			// Idle while browsing; resume when back home
+			setTimeout(() => requestAnimationFrame(draw), 500);
+		}
+	}
+
+	addEventListener("resize", resize);
+	resize();
+	draw();
+})();
+		</script>
+	</body>
+</html>
